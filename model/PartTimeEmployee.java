@@ -19,7 +19,7 @@ public class PartTimeEmployee extends Employee {
     }
 
     public void setHourlyRate(double hourlyRate) {
-        if (hourlyRate < 0) {
+        if (!Double.isFinite(hourlyRate) || hourlyRate < 0) {
             throw new IllegalArgumentException("Hourly rate must be a non-negative number.");
         }
         this.hourlyRate = hourlyRate;
@@ -30,7 +30,7 @@ public class PartTimeEmployee extends Employee {
     }
 
     public void setHoursWorked(double hoursWorked) {
-        if (hoursWorked < 0) {
+        if (!Double.isFinite(hoursWorked) || hoursWorked < 0) {
             throw new IllegalArgumentException("Hours worked must be a non-negative number.");
         }
         this.hoursWorked = hoursWorked;

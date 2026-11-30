@@ -19,7 +19,7 @@ public class FullTimeEmployee extends Employee {
     }
 
     public void setBasicSalary(double basicSalary) {
-        if (basicSalary < 0) {
+        if (!Double.isFinite(basicSalary) || basicSalary < 0) {
             throw new IllegalArgumentException("Basic salary must be a non-negative number.");
         }
         this.basicSalary = basicSalary;
@@ -30,7 +30,7 @@ public class FullTimeEmployee extends Employee {
     }
 
     public void setBonus(double bonus) {
-        if (bonus < 0) {
+        if (!Double.isFinite(bonus) || bonus < 0) {
             throw new IllegalArgumentException("Bonus must be a non-negative number.");
         }
         this.bonus = bonus;

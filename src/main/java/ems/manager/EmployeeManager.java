@@ -10,7 +10,9 @@ import model.PartTimeEmployee;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Handles employee records, input checks, and saving employee changes. */
 public class EmployeeManager {
@@ -33,9 +35,37 @@ public class EmployeeManager {
         this.fileHandler = fileHandler;
         try {
             ArrayList<Employee> loadedEmployees = new ArrayList<>();
+            Set<Integer> employeeIds = new HashSet<>();
             for (Employee employee : fileHandler.loadEmployees()) {
-                if (employee == null || employee.getDepartment() == null) {
-                    throw new IOException("Stored employee data contains an incomplete record.");
+                if (employee == null || employee.getDepartment() == null
+                        || employee.getId() <= 0
+                        || employee.getFullName() == null || employee.getFullName().trim().isEmpty()
+                        || employee.getAge() <= 0
+                        || employee.getPosition() == null || employee.getPosition().trim().isEmpty()) {
+                    throw new IOException("Stored employee data contains an incomplete or invalid record.");
+                }
+                if (!employeeIds.add(employee.getId())) {
+                    throw new IOException("Stored employee data contains duplicate ID "
+                            + employee.getId() + ".");
+                }
+                if (employee instanceof FullTimeEmployee) {
+                    FullTimeEmployee fullTime = (FullTimeEmployee) employee;
+                    if (!isNonNegativeFinite(fullTime.getBasicSalary())
+                            || !isNonNegativeFinite(fullTime.getBonus())
+                            || !Double.isFinite(fullTime.calculateSalary())) {
+                        throw new IOException("Employee " + employee.getId()
+                                + " has invalid salary data.");
+                    }
+                } else if (employee instanceof PartTimeEmployee) {
+                    PartTimeEmployee partTime = (PartTimeEmployee) employee;
+                    if (!isNonNegativeFinite(partTime.getHourlyRate())
+                            || !isNonNegativeFinite(partTime.getHoursWorked())
+                            || !Double.isFinite(partTime.calculateSalary())) {
+                        throw new IOException("Employee " + employee.getId()
+                                + " has invalid salary data.");
+                    }
+                } else {
+                    throw new IOException("Stored employee data contains an unsupported employee type.");
                 }
                 Department storedDepartment = employee.getDepartment();
                 Department managedDepartment = departmentManager.findDepartmentById(
@@ -272,9 +302,15 @@ public class EmployeeManager {
         if (type == EmployeeType.FULL_TIME) {
             basicSalary = parseNonNegativeDouble(basicSalaryText, "Basic salary");
             bonus = parseNonNegativeDouble(bonusText, "Bonus");
+            if (!Double.isFinite(basicSalary + bonus)) {
+                throw new ValidationException("Monthly salary is too large.");
+            }
         } else {
             hourlyRate = parseNonNegativeDouble(hourlyRateText, "Hourly rate");
             hoursWorked = parseNonNegativeDouble(hoursWorkedText, "Hours worked");
+            if (!Double.isFinite(hourlyRate * hoursWorked)) {
+                throw new ValidationException("Monthly salary is too large.");
+            }
         }
         return new EmployeeData(id, validName, age, department, validPosition, type,
                 basicSalary, bonus, hourlyRate, hoursWorked);
@@ -356,6 +392,10 @@ public class EmployeeManager {
         } catch (NumberFormatException e) {
             throw new ValidationException(field + " must be a non-negative number.", e);
         }
+    }
+
+    private static boolean isNonNegativeFinite(double value) {
+        return Double.isFinite(value) && value >= 0;
     }
 
     private static final class EmployeeData {

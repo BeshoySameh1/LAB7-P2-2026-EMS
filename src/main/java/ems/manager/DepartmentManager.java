@@ -6,7 +6,10 @@ import model.Department;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /** Manages departments and saves changes to the department file. */
 public class DepartmentManager {
@@ -24,7 +27,23 @@ public class DepartmentManager {
         }
         this.fileHandler = fileHandler;
         try {
-            departments.addAll(fileHandler.loadDepartments());
+            Set<Integer> ids = new HashSet<>();
+            Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+            for (Department department : fileHandler.loadDepartments()) {
+                if (department == null || department.getId() <= 0
+                        || department.getName() == null || department.getName().trim().isEmpty()) {
+                    throw new IOException("Stored department data contains an incomplete record.");
+                }
+                if (!ids.add(department.getId())) {
+                    throw new IOException("Stored department data contains duplicate ID "
+                            + department.getId() + ".");
+                }
+                if (!names.add(department.getName().trim())) {
+                    throw new IOException("Stored department data contains duplicate name '"
+                            + department.getName() + "'.");
+                }
+                departments.add(department);
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Could not load departments: " + e.getMessage(), e);
         }

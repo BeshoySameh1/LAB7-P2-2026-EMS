@@ -6,6 +6,7 @@ import ems.ui.table.EmployeeTableModel;
 import ems.validation.ValidationException;
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.Locale;
 import javax.swing.*;
 import java.util.List;
 import model.Employee;
@@ -23,7 +24,7 @@ public class SearchUpdatePanel extends BasePanel{
     private EmployeeFormPanel form;
     private JButton updateButton;
 
-    private Integer selectedEmployeeId;
+    private Employee selectedEmployee;
 
     public SearchUpdatePanel(
             EmployeeManager employeeManager,
@@ -137,6 +138,8 @@ public class SearchUpdatePanel extends BasePanel{
                     break;
             }
 
+            resultsTable.clearSelection();
+            clearSelectedEmployee();
             tableModel.setEmployees(results);
 
             if (results.isEmpty()) {
@@ -152,10 +155,10 @@ public class SearchUpdatePanel extends BasePanel{
     private List<Employee> searchByName(String name) {
 
         List<Employee> results = new ArrayList<>();
-        String text = name.toLowerCase();
+        String text = name.toLowerCase(Locale.ROOT);
 
         for (Employee employee : employeeManager.getEmployees()) {
-            if (employee.getFullName().toLowerCase().contains(text)) {
+            if (employee.getFullName().toLowerCase(Locale.ROOT).contains(text)) {
                 results.add(employee);
             }
         }
@@ -168,9 +171,7 @@ public class SearchUpdatePanel extends BasePanel{
         int selectedRow = resultsTable.getSelectedRow();
 
         if (selectedRow == -1) {
-            selectedEmployeeId = null;
-            form.setVisible(false);
-            updateButton.setEnabled(false);
+            clearSelectedEmployee();
             return;
         }
 
@@ -178,7 +179,7 @@ public class SearchUpdatePanel extends BasePanel{
 
         Employee employee = tableModel.getEmployeeAt(modelRow);
 
-        selectedEmployeeId = employee.getId();
+        selectedEmployee = employee;
 
         form.refreshDepartments();
         form.loadEmployee(employee);
@@ -192,16 +193,12 @@ public class SearchUpdatePanel extends BasePanel{
 
     private void handleUpdate() {
 
-        if (selectedEmployeeId == null) {
+        if (selectedEmployee == null) {
             showError("Please select an employee first.");
             return;
         }
 
         try {
-
-            Employee selectedEmployee = employeeManager.searchById(
-                    String.valueOf(selectedEmployeeId));
-
             employeeManager.updateEmployee(
                     selectedEmployee,
                     form.getIdText(),
@@ -235,12 +232,15 @@ public class SearchUpdatePanel extends BasePanel{
 
         tableModel.setEmployees(employeeManager.getEmployees());
 
-        selectedEmployeeId = null;
+        clearSelectedEmployee();
 
         form.refreshDepartments();
-        form.setVisible(false);
-        updateButton.setEnabled(false);
-
         resultsTable.clearSelection();
      }
+
+    private void clearSelectedEmployee() {
+        selectedEmployee = null;
+        form.setVisible(false);
+        updateButton.setEnabled(false);
+    }
 }
