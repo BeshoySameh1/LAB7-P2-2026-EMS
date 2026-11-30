@@ -1,5 +1,7 @@
-package employeemanagementsystem;
+package ems.ui.panel;
 
+import ems.manager.DepartmentManager;
+import ems.manager.EmployeeManager;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 

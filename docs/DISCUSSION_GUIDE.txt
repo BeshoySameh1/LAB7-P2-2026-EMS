@@ -1,0 +1,83 @@
+Discussion Notes
+================
+
+Notes we prepared for the lab discussion.
+
+
+Classes
+-------
+Model (in the model folder):
+- Employee: abstract class with the common data (id, name, age, department, position)
+  and the abstract method calculateSalary().
+- FullTimeEmployee: has basic salary and bonus. Salary = basic + bonus.
+- PartTimeEmployee: has hourly rate and hours worked. Salary = rate * hours.
+- EmployeeType: enum with FULL_TIME and PART_TIME.
+- Department: has an id and a name.
+
+Backend:
+- EmployeeManager: add, update, delete, search and filter employees. It also checks the input.
+- DepartmentManager: add and remove departments.
+- FileHandler: saves and loads the data files.
+- ValidationException: thrown when the input is wrong, and its message is shown to the user.
+
+GUI:
+- LoginFrame: the login screen.
+- MainFrame: the main window with the side menu and the logout button.
+- BasePanel: abstract class that all the panels extend.
+- DashboardPanel, AddEmployeePanel, ViewEmployeesPanel, SearchUpdatePanel, DepartmentPanel:
+  one panel for each screen.
+- EmployeeFormPanel: the employee form, used in both Add and Update.
+- EmployeeTableModel: shows the employees in the JTable.
+- AuthService: checks the username and password.
+
+
+OOP Principles
+--------------
+- Encapsulation: all fields are private and we use getters and setters that check the values.
+- Inheritance: FullTimeEmployee and PartTimeEmployee extend Employee. Also all panels
+  extend BasePanel.
+- Polymorphism: each employee type has its own calculateSalary(), so the table shows the
+  right salary for each one.
+- Abstraction: Employee and BasePanel are abstract classes.
+
+
+How Adding an Employee Works
+----------------------------
+1. The user fills the form and clicks Add.
+2. AddEmployeePanel sends the values to EmployeeManager.addEmployee().
+3. The manager checks everything (empty fields, numbers, unique ID, department).
+4. If something is wrong it throws ValidationException and we show the message.
+5. If everything is OK it creates a FullTimeEmployee or PartTimeEmployee, adds it to the
+   list and saves the file.
+6. We show "Employee added successfully!" and refresh the other screens.
+
+Update and delete work in a similar way. Delete asks for confirmation first with JOptionPane.
+
+
+Validation
+----------
+- Required fields can't be empty.
+- Employee ID and age must be positive integers, and the ID must be unique.
+- Salary, bonus, hourly rate and hours must be numbers that are not negative.
+- The department must exist.
+- Department IDs can't repeat, and department names can't repeat (we ignore upper/lower case).
+- You can't remove a department if it still has employees.
+- Update and delete show a message if no employee is selected.
+
+
+Files
+-----
+We used Java serialization. The employee list is saved in data/employees.dat and the
+departments in data/departments.dat.
+The files are saved after every change and loaded when the program starts.
+If a file is missing, the program starts with an empty list.
+
+
+GUI Notes
+---------
+- The main window uses CardLayout to switch between panels.
+- When the employee type changes in the form, the salary fields change between
+  Basic Salary/Bonus and Hourly Rate/Hours Worked.
+- The department is chosen from a JComboBox.
+- The employee ID is generated automatically (the biggest ID + 1).
+- After any change, all panels are refreshed so they show the new data.

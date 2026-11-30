@@ -1,13 +1,16 @@
-package employeemanagementsystem;
+package ems.ui.table;
+
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.AbstractTableModel;
+import model.Employee;
+import model.EmployeeType;
 
 public class EmployeeTableModel extends AbstractTableModel{
     
     private List<Employee> employees;
     private final String[] COLUMNS = {"ID", "Name", "Age", 
-        "Department", "Position", "Type", "Salary"};
+        "Department", "Position", "Type", "Salary Details", "Monthly Salary"};
     
     public EmployeeTableModel()
     {
@@ -26,7 +29,8 @@ public class EmployeeTableModel extends AbstractTableModel{
             case 3: return String.class;        
             case 4: return String.class;       
             case 5: return EmployeeType.class;  
-            case 6: return Double.class;        
+            case 6: return String.class;        
+            case 7: return Double.class;        
             default: return Object.class;
         }
     }
@@ -67,6 +71,9 @@ public class EmployeeTableModel extends AbstractTableModel{
                 return employee.getEmployeeType();
 
             case 6:
+                return employee.getSalaryDetails();
+
+            case 7:
                 return employee.calculateSalary();
 
             default:

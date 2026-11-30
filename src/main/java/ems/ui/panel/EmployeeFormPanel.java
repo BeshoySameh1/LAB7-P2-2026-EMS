@@ -1,10 +1,17 @@
+package ems.ui.panel;
 
-package employeemanagementsystem;
-
+import ems.manager.DepartmentManager;
 import java.awt.GridLayout;
 import javax.swing.*;
+import model.Department;
+import model.Employee;
+import model.EmployeeType;
+import model.FullTimeEmployee;
+import model.PartTimeEmployee;
 
 public class EmployeeFormPanel extends JPanel {
+
+    private DepartmentManager departmentManager;
 
     private JTextField idField;
     private JTextField nameField;
@@ -20,6 +27,8 @@ public class EmployeeFormPanel extends JPanel {
 
     public EmployeeFormPanel(DepartmentManager departmentManager) {
 
+        this.departmentManager = departmentManager;
+
         setLayout(new GridLayout(0, 2, 8, 8));
 
         idField = new JTextField();
@@ -29,9 +38,7 @@ public class EmployeeFormPanel extends JPanel {
         ageField = new JTextField();
 
         departmentCombo = new JComboBox<>();
-        for (Department department : departmentManager.getAllDepartments()) {
-            departmentCombo.addItem(department);
-        }
+        refreshDepartments();
 
         departmentCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -84,7 +91,15 @@ public class EmployeeFormPanel extends JPanel {
         add(secondSalaryLabel);
         add(secondSalaryField);
 
-        typeCombo.addActionListener(e -> updateSalaryLabels());
+        typeCombo.addActionListener(e -> onTypeChanged());
+
+        updateSalaryLabels();
+    }
+
+    private void onTypeChanged() {
+
+        firstSalaryField.setText("");
+        secondSalaryField.setText("");
 
         updateSalaryLabels();
     }
@@ -94,11 +109,36 @@ public class EmployeeFormPanel extends JPanel {
         EmployeeType type = (EmployeeType) typeCombo.getSelectedItem();
 
         if (type == EmployeeType.FULL_TIME) {
-            firstSalaryLabel.setText("Basic Salary:");
-            secondSalaryLabel.setText("Bonus:");
+            firstSalaryLabel.setText("Basic Salary (EGP):");
+            secondSalaryLabel.setText("Bonus (EGP):");
         } else {
-            firstSalaryLabel.setText("Hourly Rate:");
+            firstSalaryLabel.setText("Hourly Rate (EGP):");
             secondSalaryLabel.setText("Hours Worked:");
+        }
+    }
+
+    public void refreshDepartments() {
+
+        Department selected = (Department) departmentCombo.getSelectedItem();
+
+        departmentCombo.removeAllItems();
+
+        for (Department department : departmentManager.getDepartments()) {
+            departmentCombo.addItem(department);
+        }
+
+        if (selected != null) {
+            selectDepartment(selected.getId());
+        }
+    }
+
+    private void selectDepartment(int departmentId) {
+
+        for (int i = 0; i < departmentCombo.getItemCount(); i++) {
+            if (departmentCombo.getItemAt(i).getId() == departmentId) {
+                departmentCombo.setSelectedIndex(i);
+                return;
+            }
         }
     }
 
@@ -111,7 +151,7 @@ public class EmployeeFormPanel extends JPanel {
         idField.setText(String.valueOf(employee.getId()));
         nameField.setText(employee.getFullName());
         ageField.setText(String.valueOf(employee.getAge()));
-        departmentCombo.setSelectedItem(employee.getDepartment());
+        selectDepartment(employee.getDepartment().getId());
         positionField.setText(employee.getPosition());
         typeCombo.setSelectedItem(employee.getEmployeeType());
 
@@ -137,40 +177,75 @@ public class EmployeeFormPanel extends JPanel {
         }
     }
 
-    public Employee buildEmployee() {
+    public void clearForm() {
 
-        try {
-            int id = Integer.parseInt(idField.getText().trim());
-            int age = Integer.parseInt(ageField.getText().trim());
+        nameField.setText("");
+        ageField.setText("");
+        positionField.setText("");
+        typeCombo.setSelectedItem(EmployeeType.FULL_TIME);
+        firstSalaryField.setText("");
+        secondSalaryField.setText("");
 
-            String name = nameField.getText().trim();
-            String position = positionField.getText().trim();
-
-            Department department =
-                    (Department) departmentCombo.getSelectedItem();
-
-            EmployeeType type =
-                    (EmployeeType) typeCombo.getSelectedItem();
-
-            double firstValue =
-                    Double.parseDouble(firstSalaryField.getText().trim());
-
-            double secondValue =
-                    Double.parseDouble(secondSalaryField.getText().trim());
-
-            if (type == EmployeeType.FULL_TIME) {
-                return new FullTimeEmployee(
-                        id, name, age, department, position,
-                        firstValue, secondValue);
-            }
-
-            return new PartTimeEmployee(
-                    id, name, age, department, position,
-                    firstValue, secondValue);
-
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(
-                    "Please enter valid numbers in the ID, age, and salary fields.");
+        if (departmentCombo.getItemCount() > 0) {
+            departmentCombo.setSelectedIndex(0);
         }
+    }
+
+    public boolean hasDepartments() {
+        return departmentCombo.getItemCount() > 0;
+    }
+
+    public String getIdText() {
+        return idField.getText();
+    }
+
+    public String getNameText() {
+        return nameField.getText();
+    }
+
+    public String getAgeText() {
+        return ageField.getText();
+    }
+
+    public String getDepartmentIdText() {
+
+        Department department = (Department) departmentCombo.getSelectedItem();
+
+        if (department == null) {
+            return "";
+        }
+
+        return String.valueOf(department.getId());
+    }
+
+    public String getPositionText() {
+        return positionField.getText();
+    }
+
+    public String getTypeText() {
+
+        EmployeeType type = (EmployeeType) typeCombo.getSelectedItem();
+
+        return type.name();
+    }
+
+    public String getBasicSalaryText() {
+        return isFullTimeSelected() ? firstSalaryField.getText() : "";
+    }
+
+    public String getBonusText() {
+        return isFullTimeSelected() ? secondSalaryField.getText() : "";
+    }
+
+    public String getHourlyRateText() {
+        return isFullTimeSelected() ? "" : firstSalaryField.getText();
+    }
+
+    public String getHoursWorkedText() {
+        return isFullTimeSelected() ? "" : secondSalaryField.getText();
+    }
+
+    private boolean isFullTimeSelected() {
+        return typeCombo.getSelectedItem() == EmployeeType.FULL_TIME;
     }
 }

@@ -1,21 +1,31 @@
-package employeemanagementsystem;
+package ems.ui.panel;
 
+import ems.manager.DepartmentManager;
+import ems.manager.EmployeeManager;
+import ems.ui.table.EmployeeTableModel;
+import ems.validation.ValidationException;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import model.Department;
+import model.Employee;
 
 public final class ViewEmployeesPanel extends BasePanel{
-    
+
     private EmployeeTableModel tableModel;
     private JTable employeeTable;
     private JComboBox<String> departmentFilterCombo;
     private JButton deleteButton;
     private JButton refreshButton;
+
     public ViewEmployeesPanel(EmployeeManager employeeManager,
         DepartmentManager departmentManager, Runnable onDataChanged) {
 
@@ -29,13 +39,17 @@ public final class ViewEmployeesPanel extends BasePanel{
         departmentFilterCombo = new JComboBox<>();
         departmentFilterCombo.addItem("All Departments");
 
-        for (Department department : departmentManager.getAllDepartments()) {
+        for (Department department : departmentManager.getDepartments()) {
             departmentFilterCombo.addItem(department.getName());
         }
 
+        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filterPanel.add(new JLabel("Filter by department:"));
+        filterPanel.add(departmentFilterCombo);
+
         JPanel topPanel = new JPanel(new BorderLayout(10, 10));
         topPanel.add(title, BorderLayout.NORTH);
-        topPanel.add(departmentFilterCombo, BorderLayout.SOUTH);
+        topPanel.add(filterPanel, BorderLayout.SOUTH);
 
         add(topPanel, BorderLayout.NORTH);
 
@@ -43,10 +57,11 @@ public final class ViewEmployeesPanel extends BasePanel{
 
         employeeTable = new JTable(tableModel);
         employeeTable.setAutoCreateRowSorter(true);
+        employeeTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         JScrollPane scrollPane = new JScrollPane(employeeTable);
         add(scrollPane, BorderLayout.CENTER);
-        
+
         JPanel buttonPanel = new JPanel();
 
         deleteButton = new JButton("Delete Selected Employee");
@@ -63,6 +78,7 @@ public final class ViewEmployeesPanel extends BasePanel{
 
         refresh();
     }
+
     private void handleDelete() {
 
         int selectedRow = employeeTable.getSelectedRow();
@@ -76,35 +92,36 @@ public final class ViewEmployeesPanel extends BasePanel{
 
         Employee employee = tableModel.getEmployeeAt(modelRow);
 
-        int choice = javax.swing.JOptionPane.showConfirmDialog(
+        int choice = JOptionPane.showConfirmDialog(
                 this,
-                "Are you sure you want to delete " + employee.getFullName() + "?",
+                "Are you sure you want to delete " + employee.getFullName()
+                        + " (ID " + employee.getId() + ")?",
                 "Confirm Deletion",
-                javax.swing.JOptionPane.YES_NO_OPTION
+                JOptionPane.YES_NO_OPTION
         );
 
-       if (choice == javax.swing.JOptionPane.YES_OPTION) {
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
 
-    try {
-        boolean deleted = employeeManager.deleteEmployee(employee.getId());
+        try {
 
-        if (deleted) {
-            applyDepartmentFilter();
+            employeeManager.deleteEmployee(employee);
 
             if (onDataChanged != null) {
                 onDataChanged.run();
+            } else {
+                applyDepartmentFilter();
             }
 
             showInfo("Employee deleted successfully.");
-        } else {
-            showError("Could not delete employee.");
-        }
 
-    } catch (IllegalStateException e) {
-        showError(e.getMessage());
+        } catch (ValidationException e) {
+
+            showError(e.getMessage());
+        }
     }
-}
-    }
+
     @Override
     public void refresh() {
 
@@ -114,7 +131,7 @@ public final class ViewEmployeesPanel extends BasePanel{
         departmentFilterCombo.removeAllItems();
         departmentFilterCombo.addItem("All Departments");
 
-        for (Department department : departmentManager.getAllDepartments()) {
+        for (Department department : departmentManager.getDepartments()) {
             departmentFilterCombo.addItem(department.getName());
         }
 
@@ -133,7 +150,7 @@ public final class ViewEmployeesPanel extends BasePanel{
         if (selectedDepartment == null ||
                 selectedDepartment.equals("All Departments")) {
 
-            tableModel.setEmployees(employeeManager.getAllEmployees());
+            tableModel.setEmployees(employeeManager.getEmployees());
 
         } else {
 
@@ -141,5 +158,5 @@ public final class ViewEmployeesPanel extends BasePanel{
                     employeeManager.filterByDepartment(selectedDepartment)
             );
         }
-    }    
+    }
 }
