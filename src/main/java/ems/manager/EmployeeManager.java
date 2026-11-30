@@ -46,9 +46,9 @@ public class EmployeeManager {
             for (Employee employee : fileHandler.loadEmployees()) {
                 if (employee == null || employee.getDepartment() == null
                         || employee.getId() <= 0
-                        || employee.getFullName() == null || employee.getFullName().trim().isEmpty()
-                        || employee.getAge() <= 0
-                        || employee.getPosition() == null || employee.getPosition().trim().isEmpty()) {
+                        || !isValidName(employee.getFullName())
+                        || employee.getAge() < MIN_AGE || employee.getAge() > MAX_AGE
+                        || !isValidPosition(employee.getPosition())) {
                     throw new IOException("Stored employee data contains an incomplete or invalid record.");
                 }
                 if (!employeeIds.add(employee.getId())) {
@@ -58,7 +58,9 @@ public class EmployeeManager {
                 if (employee instanceof FullTimeEmployee) {
                     FullTimeEmployee fullTime = (FullTimeEmployee) employee;
                     if (!isNonNegativeFinite(fullTime.getBasicSalary())
+                            || fullTime.getBasicSalary() > MAX_SALARY
                             || !isNonNegativeFinite(fullTime.getBonus())
+                            || fullTime.getBonus() > MAX_SALARY
                             || !Double.isFinite(fullTime.calculateSalary())) {
                         throw new IOException("Employee " + employee.getId()
                                 + " has invalid salary data.");
@@ -66,7 +68,9 @@ public class EmployeeManager {
                 } else if (employee instanceof PartTimeEmployee) {
                     PartTimeEmployee partTime = (PartTimeEmployee) employee;
                     if (!isNonNegativeFinite(partTime.getHourlyRate())
+                            || partTime.getHourlyRate() > MAX_HOURLY_RATE
                             || !isNonNegativeFinite(partTime.getHoursWorked())
+                            || partTime.getHoursWorked() > MAX_HOURS
                             || !Double.isFinite(partTime.calculateSalary())) {
                         throw new IOException("Employee " + employee.getId()
                                 + " has invalid salary data.");
@@ -434,6 +438,18 @@ public class EmployeeManager {
 
     private static boolean isNonNegativeFinite(double value) {
         return Double.isFinite(value) && value >= 0;
+    }
+
+    private static boolean isValidName(String value) {
+        if (value == null) {
+            return false;
+        }
+        String text = value.trim();
+        return text.matches("[\\p{L} .'-]+") && text.matches(".*\\p{L}.*");
+    }
+
+    private static boolean isValidPosition(String value) {
+        return value != null && value.trim().matches(".*\\p{L}.*");
     }
 
     private static final class EmployeeData {
