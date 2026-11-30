@@ -16,6 +16,13 @@ import java.util.Set;
 
 /** Handles employee records, input checks, and saving employee changes. */
 public class EmployeeManager {
+    private static final int MIN_AGE = 18;
+    private static final int MAX_AGE = 70;
+    private static final double MAX_SALARY = 1000000;
+    private static final double MAX_HOURLY_RATE = 10000;
+    // A month has at most 31 days * 24 hours.
+    private static final double MAX_HOURS = 744;
+
     private final DepartmentManager departmentManager;
     private final FileHandler fileHandler;
     private final ArrayList<Employee> employees = new ArrayList<>();
@@ -226,15 +233,15 @@ public class EmployeeManager {
     }
 
     public int validateAge(String ageText) throws ValidationException {
-        return parsePositiveInt(ageText, "Age");
+        return parseAge(ageText);
     }
 
     public double validateNonNegativeNumber(String value, String field) throws ValidationException {
-        return parseNonNegativeDouble(value, field);
+        return parseNonNegativeDouble(value, field, MAX_SALARY);
     }
 
     public double validateWorkingHours(String hoursText) throws ValidationException {
-        return parseNonNegativeDouble(hoursText, "Working hours");
+        return parseNonNegativeDouble(hoursText, "Working hours", MAX_HOURS);
     }
 
     public Department validateDepartment(String departmentIdText) throws ValidationException {
@@ -285,14 +292,14 @@ public class EmployeeManager {
         if (!isIdUniqueFor(id, selected)) {
             throw new ValidationException("An employee with ID " + id + " already exists.");
         }
-        String validName = requireText(name, "Employee name");
-        int age = parsePositiveInt(ageText, "Age");
+        String validName = parseName(name);
+        int age = parseAge(ageText);
         int departmentId = parsePositiveInt(departmentIdText, "Department ID");
         Department department = departmentManager.findDepartmentById(departmentId);
         if (department == null) {
             throw new ValidationException("No department exists with ID " + departmentId + ".");
         }
-        String validPosition = requireText(position, "Position");
+        String validPosition = parsePosition(position);
         EmployeeType type = parseEmployeeType(employeeType);
 
         double basicSalary = 0;
@@ -300,14 +307,14 @@ public class EmployeeManager {
         double hourlyRate = 0;
         double hoursWorked = 0;
         if (type == EmployeeType.FULL_TIME) {
-            basicSalary = parseNonNegativeDouble(basicSalaryText, "Basic salary");
-            bonus = parseNonNegativeDouble(bonusText, "Bonus");
+            basicSalary = parseNonNegativeDouble(basicSalaryText, "Basic salary", MAX_SALARY);
+            bonus = parseNonNegativeDouble(bonusText, "Bonus", MAX_SALARY);
             if (!Double.isFinite(basicSalary + bonus)) {
                 throw new ValidationException("Monthly salary is too large.");
             }
         } else {
-            hourlyRate = parseNonNegativeDouble(hourlyRateText, "Hourly rate");
-            hoursWorked = parseNonNegativeDouble(hoursWorkedText, "Hours worked");
+            hourlyRate = parseNonNegativeDouble(hourlyRateText, "Hourly rate", MAX_HOURLY_RATE);
+            hoursWorked = parseNonNegativeDouble(hoursWorkedText, "Hours worked", MAX_HOURS);
             if (!Double.isFinite(hourlyRate * hoursWorked)) {
                 throw new ValidationException("Monthly salary is too large.");
             }
@@ -381,12 +388,43 @@ public class EmployeeManager {
         }
     }
 
-    private static double parseNonNegativeDouble(String value, String field) throws ValidationException {
+    private static int parseAge(String value) throws ValidationException {
+        int age = parsePositiveInt(value, "Age");
+        if (age < MIN_AGE || age > MAX_AGE) {
+            throw new ValidationException("Age must be between " + MIN_AGE + " and " + MAX_AGE + ".");
+        }
+        return age;
+    }
+
+    private static String parseName(String value) throws ValidationException {
+        String text = requireText(value, "Employee name");
+        // Allow letters and spaces, plus . ' - for names like "Abd-Elrahman".
+        if (!text.matches("[\\p{L} .'-]+") || !text.matches(".*\\p{L}.*")) {
+            throw new ValidationException("Employee name can only contain letters and spaces.");
+        }
+        return text;
+    }
+
+    private static String parsePosition(String value) throws ValidationException {
+        String text = requireText(value, "Position");
+        if (!text.matches(".*\\p{L}.*")) {
+            throw new ValidationException("Position must contain letters.");
+        }
+        return text;
+    }
+
+    private static double parseNonNegativeDouble(String value, String field, double max)
+            throws ValidationException {
         String text = requireText(value, field);
+        // Accept plain numbers only, such as 1500 or 1500.75.
+        if (!text.matches("\\d+(\\.\\d+)?")) {
+            throw new ValidationException(field + " must be a non-negative number.");
+        }
         try {
             double parsed = Double.parseDouble(text);
-            if (!Double.isFinite(parsed) || parsed < 0) {
-                throw new ValidationException(field + " must be a non-negative number.");
+            if (parsed > max) {
+                throw new ValidationException(field + " must be between 0 and "
+                        + String.format("%,.0f", max) + ".");
             }
             return parsed;
         } catch (NumberFormatException e) {
