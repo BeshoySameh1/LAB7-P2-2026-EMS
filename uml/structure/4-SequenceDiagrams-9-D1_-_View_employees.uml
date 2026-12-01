@@ -1,0 +1,42 @@
+@startuml D1
+title D1 - View employees
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "MainFrame" as mf
+participant "ViewEmployeesPanel" as vp
+participant "EmployeeManager" as em
+participant "EmployeeTableModel" as tm
+participant "FullTimeEmployee" as e1
+participant "PartTimeEmployee" as e2
+
+activate admin
+admin -> mf : click View Employees
+activate mf
+mf -> mf : showPanel("View Employees")
+mf -> vp : refresh()
+activate vp
+vp -> vp : applyDepartmentFilter()
+vp -> em : getEmployees()
+activate em
+em --> vp : [e1, e2]
+deactivate em
+vp -> tm : setEmployees([e1, e2])
+activate tm
+tm -> e1 : calculateSalary()
+activate e1
+e1 --> tm : 17000.0
+deactivate e1
+tm -> e2 : calculateSalary()
+activate e2
+e2 --> tm : 8000.0
+deactivate e2
+tm --> vp
+deactivate tm
+vp --> mf
+deactivate vp
+mf --> admin : table with monthly salaries
+deactivate mf
+deactivate admin
+
+@enduml

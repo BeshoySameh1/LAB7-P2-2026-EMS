@@ -1,0 +1,421 @@
+@startuml ClassDiagram
+title Employee Management System - Class Diagram
+skinparam classAttributeIconSize 0
+hide circle
+
+class "javax.swing.JFrame" as JFrame {
+}
+
+class "Main" as Main {
+  {static} - DEFAULT_DEPARTMENTS : String[][]
+  --
+  {static} + main(args : String[]) : void
+  {static} - start() : void
+  {static} - addDefaultDepartments(departmentManager : DepartmentManager) : void
+}
+
+class "LoginFrame" as LoginFrame {
+  - usernameField : JTextField
+  - passwordField : JPasswordField
+  - loginButton : JButton
+  - exitButton : JButton
+  - authService : AuthService
+  - employeeManager : EmployeeManager
+  - departmentManager : DepartmentManager
+  --
+  + LoginFrame(authService : AuthService, employeeManager : EmployeeManager, departmentManager : DepartmentManager)
+  - handleLogin() : void
+  - handleExit() : void
+}
+
+class "MainFrame" as MainFrame {
+  {static} + DASHBOARD : String = "Dashboard"
+  {static} + ADD_EMPLOYEE : String = "Add Employee"
+  {static} + VIEW_EMPLOYEES : String = "View Employees"
+  {static} + SEARCH_UPDATE : String = "Search & Update"
+  {static} + DEPARTMENTS : String = "Departments"
+  - cardLayout : CardLayout
+  - contentPanel : JPanel
+  - panels : Map<String, BasePanel>
+  - navButtons : List<JToggleButton>
+  - logoutButton : JButton
+  - authService : AuthService
+  - employeeManager : EmployeeManager
+  - departmentManager : DepartmentManager
+  --
+  + MainFrame(username : String, authService : AuthService, employeeManager : EmployeeManager, departmentManager : DepartmentManager)
+  + showPanel(name : String) : void
+  + refreshAll() : void
+  - logout() : void
+}
+
+class "AuthService" as AuthService {
+  {static} - USERNAME : String = "admin"
+  {static} - PASSWORD : String = "admin123"
+  --
+  + authenticate(username : String, password : char[]) : boolean
+}
+
+abstract class "BasePanel" as BasePanel {
+  # employeeManager : EmployeeManager
+  # departmentManager : DepartmentManager
+  # onDataChanged : Runnable
+  --
+  + BasePanel(employeeManager : EmployeeManager, departmentManager : DepartmentManager, onDataChanged : Runnable)
+  {abstract} + refresh() : void
+  # showError(message : String) : void
+  # showInfo(message : String) : void
+}
+
+class "ViewEmployeesPanel" as ViewEmployeesPanel {
+  - tableModel : EmployeeTableModel
+  - employeeTable : JTable
+  - departmentFilterCombo : JComboBox<String>
+  - deleteButton : JButton
+  - refreshButton : JButton
+  --
+  + ViewEmployeesPanel(employeeManager : EmployeeManager, departmentManager : DepartmentManager, onDataChanged : Runnable)
+  - handleDelete() : void
+  + refresh() : void
+  - applyDepartmentFilter() : void
+}
+
+class "SearchUpdatePanel" as SearchUpdatePanel {
+  - searchTypeCombo : JComboBox<String>
+  - searchField : JTextField
+  - searchButton : JButton
+  - showAllButton : JButton
+  - resultsTable : JTable
+  - tableModel : EmployeeTableModel
+  - form : EmployeeFormPanel
+  - updateButton : JButton
+  - selectedEmployee : Employee
+  --
+  + SearchUpdatePanel(employeeManager : EmployeeManager, departmentManager : DepartmentManager, onDataChanged : Runnable)
+  - handleSearch() : void
+  - searchByName(name : String) : List<Employee>
+  - handleRowSelected() : void
+  - handleUpdate() : void
+  - clearSelectedEmployee() : void
+  + refresh() : void
+}
+
+class "AddEmployeePanel" as AddEmployeePanel {
+  - form : EmployeeFormPanel
+  - addButton : JButton
+  - clearButton : JButton
+  --
+  + AddEmployeePanel(employeeManager : EmployeeManager, departmentManager : DepartmentManager, onDataChanged : Runnable)
+  - handleAdd() : void
+  - nextEmployeeId() : int
+  + refresh() : void
+}
+
+class "DashboardPanel" as DashboardPanel {
+  - welcomeLabel : JLabel
+  - totalEmployeesLabel : JLabel
+  - fullTimeLabel : JLabel
+  - partTimeLabel : JLabel
+  - departmentsLabel : JLabel
+  - payrollLabel : JLabel
+  --
+  + DashboardPanel(username : String, employeeManager : EmployeeManager, departmentManager : DepartmentManager, onDataChanged : Runnable)
+  - createValueLabel() : JLabel
+  + refresh() : void
+}
+
+class "DepartmentPanel" as DepartmentPanel {
+  - idField : JTextField
+  - nameField : JTextField
+  - addButton : JButton
+  - removeButton : JButton
+  - departmentTable : JTable
+  - tableModel : DefaultTableModel
+  --
+  + DepartmentPanel(employeeManager : EmployeeManager, departmentManager : DepartmentManager, onDataChanged : Runnable)
+  - handleAdd() : void
+  - handleRemove() : void
+  + refresh() : void
+}
+
+class "EmployeeTableModel" as EmployeeTableModel {
+  - employees : List<Employee>
+  - COLUMNS : String[]
+  --
+  + EmployeeTableModel()
+  + getRowCount() : int
+  + getColumnClass(columnIndex : int) : Class<?>
+  + setEmployees(employees : List<Employee>) : void
+  + getColumnCount() : int
+  + getValueAt(rowIndex : int, columnIndex : int) : Object
+  + getColumnName(column : int) : String
+  + getEmployeeAt(row : int) : Employee
+  + isCellEditable(rowIndex : int, columnIndex : int) : boolean
+}
+
+class "javax.swing.table.AbstractTableModel" as AbstractTableModel {
+}
+
+class "EmployeeFormPanel" as EmployeeFormPanel {
+  - departmentManager : DepartmentManager
+  - idField : JTextField
+  - nameField : JTextField
+  - ageField : JTextField
+  - departmentCombo : JComboBox<Department>
+  - positionField : JTextField
+  - typeCombo : JComboBox<EmployeeType>
+  - firstSalaryLabel : JLabel
+  - secondSalaryLabel : JLabel
+  - firstSalaryField : JTextField
+  - secondSalaryField : JTextField
+  --
+  + EmployeeFormPanel(departmentManager : DepartmentManager)
+  - onTypeChanged() : void
+  - updateSalaryLabels() : void
+  + refreshDepartments() : void
+  - selectDepartment(departmentId : int) : void
+  + setEmployeeId(id : int) : void
+  + loadEmployee(employee : Employee) : void
+  + clearForm() : void
+  + hasDepartments() : boolean
+  + getIdText() : String
+  + getNameText() : String
+  + getAgeText() : String
+  + getDepartmentIdText() : String
+  + getPositionText() : String
+  + getTypeText() : String
+  + getBasicSalaryText() : String
+  + getBonusText() : String
+  + getHourlyRateText() : String
+  + getHoursWorkedText() : String
+  - isFullTimeSelected() : boolean
+}
+
+class "javax.swing.JPanel" as JPanel {
+}
+
+class "EmployeeManager.EmployeeData" as EmployeeManager_EmployeeData {
+  - id : int
+  - name : String
+  - age : int
+  - department : Department
+  - position : String
+  - type : EmployeeType
+  - basicSalary : double
+  - bonus : double
+  - hourlyRate : double
+  - hoursWorked : double
+  --
+  - EmployeeData(id : int, name : String, age : int, department : Department, position : String, type : EmployeeType, basicSalary : double, bonus : double, hourlyRate : double, hoursWorked : double)
+}
+
+class "EmployeeManager" as EmployeeManager {
+  {static} - MIN_AGE : int = 18 {readOnly}
+  {static} - MAX_AGE : int = 70 {readOnly}
+  {static} - MAX_SALARY : double = 1000000 {readOnly}
+  {static} - MAX_HOURLY_RATE : double = 10000 {readOnly}
+  {static} - MAX_HOURS : double = 744 {readOnly}
+  - departmentManager : DepartmentManager
+  - fileHandler : FileHandler
+  - employees : ArrayList<Employee>
+  --
+  + EmployeeManager(departmentManager : DepartmentManager)
+  + EmployeeManager(departmentManager : DepartmentManager, fileHandler : FileHandler)
+  + addEmployee(idText : String, name : String, ageText : String, departmentIdText : String, position : String, employeeType : String, basicSalaryText : String, bonusText : String, hourlyRateText : String, hoursWorkedText : String) : void
+  + updateEmployee(selectedEmployee : Employee, idText : String, name : String, ageText : String, departmentIdText : String, position : String, employeeType : String, basicSalaryText : String, bonusText : String, hourlyRateText : String, hoursWorkedText : String) : void
+  + deleteEmployee(selectedEmployee : Employee) : void
+  + searchById(idText : String) : Employee
+  + filterByDepartment(departmentName : String) : ArrayList<Employee>
+  + filterByDepartment(departmentId : int) : ArrayList<Employee>
+  + isIdUnique(employeeId : int) : boolean
+  + isIdUnique(employeeIdText : String) : boolean
+  + validateRequiredField(value : String, field : String) : void
+  + validateEmployeeId(employeeIdText : String) : int
+  + validateEmployeeId(employeeIdText : String, selectedEmployee : Employee) : int
+  + validateAge(ageText : String) : int
+  + validateNonNegativeNumber(value : String, field : String) : double
+  + validateWorkingHours(hoursText : String) : double
+  + validateDepartment(departmentIdText : String) : Department
+  + validateEmployeeType(employeeType : String) : EmployeeType
+  + validateSelectedEmployee(selectedEmployee : Employee, operation : String) : Employee
+  + getEmployees() : ArrayList<Employee>
+  ~ hasEmployeesInDepartment(departmentId : int) : boolean
+  - validateEmployeeData(selected : Employee, idText : String, name : String, ageText : String, departmentIdText : String, position : String, employeeType : String, basicSalaryText : String, bonusText : String, hourlyRateText : String, hoursWorkedText : String) : EmployeeData
+  - isIdUniqueFor(id : int, selected : Employee) : boolean
+  - findEmployeeById(id : int) : Employee
+  {static} - createEmployee(data : EmployeeData) : Employee
+  - save(state : List<Employee>) : void
+  {static} - parseEmployeeType(value : String) : EmployeeType
+  {static} - requireText(value : String, field : String) : String
+  {static} - parsePositiveInt(value : String, field : String) : int
+  {static} - parseAge(value : String) : int
+  {static} - parseName(value : String) : String
+  {static} - parsePosition(value : String) : String
+  {static} - parseNonNegativeDouble(value : String, field : String, max : double) : double
+  {static} - isNonNegativeFinite(value : double) : boolean
+  {static} - isValidName(value : String) : boolean
+  {static} - isValidPosition(value : String) : boolean
+}
+
+class "ValidationException" as ValidationException {
+  + ValidationException(message : String)
+  + ValidationException(message : String, cause : Throwable)
+}
+
+class "java.lang.Exception" as Exception {
+}
+
+class "FileHandler" as FileHandler {
+  - dataDirectory : Path
+  --
+  + FileHandler()
+  + FileHandler(dataDirectory : Path)
+  + saveDepartments(departments : List<Department>) : void
+  + saveEmployees(employees : List<Employee>) : void
+  + loadDepartments() : List<Department>
+  + loadEmployees() : List<Employee>
+  - writeObjects(fileName : String, objects : List<?>) : void
+  - readObjects<T>(fileName : String, itemType : Class<T>) : List<T>
+}
+
+class "DepartmentManager" as DepartmentManager {
+  - departments : ArrayList<Department>
+  - fileHandler : FileHandler
+  - employeeManager : EmployeeManager
+  --
+  + DepartmentManager()
+  + DepartmentManager(fileHandler : FileHandler)
+  + addDepartment(idText : String, name : String) : void
+  + removeDepartment(idText : String) : void
+  + departmentExists(departmentId : int) : boolean
+  + findDepartmentById(departmentId : int) : Department
+  + getDepartments() : ArrayList<Department>
+  ~ registerEmployeeManager(employeeManager : EmployeeManager) : void
+  - save(state : List<Department>) : void
+  {static} - requireText(value : String, field : String) : String
+  {static} - parsePositiveInt(value : String, field : String) : int
+}
+
+abstract class "Employee" as Employee {
+  {static} - serialVersionUID : long = 1L
+  - id : int
+  - fullName : String
+  - age : int
+  - department : Department
+  - position : String
+  --
+  + Employee(id : int, fullName : String, age : int, department : Department, position : String)
+  {abstract} + calculateSalary() : double
+  {abstract} + getEmployeeType() : EmployeeType
+  {abstract} + getSalaryDetails() : String
+  + getId() : int
+  + setId(id : int) : void
+  + getFullName() : String
+  + setFullName(fullName : String) : void
+  + getAge() : int
+  + setAge(age : int) : void
+  + getDepartment() : Department
+  + setDepartment(department : Department) : void
+  + getPosition() : String
+  + setPosition(position : String) : void
+}
+
+class "Department" as Department {
+  {static} - serialVersionUID : long = 1L
+  - id : int {readOnly}
+  - name : String
+  --
+  + Department(id : int, name : String)
+  + getId() : int
+  + getName() : String
+  + setName(name : String) : void
+  + toString() : String
+}
+
+interface "java.io.Serializable" as Serializable {
+}
+
+enum "EmployeeType" as EmployeeType {
+  FULL_TIME
+  PART_TIME
+  - displayName : String
+  --
+  - EmployeeType(displayName : String)
+  + getDisplayName() : String
+  + toString() : String
+}
+
+class "FullTimeEmployee" as FullTimeEmployee {
+  {static} - serialVersionUID : long = 1L
+  - basicSalary : double
+  - bonus : double
+  --
+  + FullTimeEmployee(id : int, fullName : String, age : int, department : Department, position : String, basicSalary : double, bonus : double)
+  + getBasicSalary() : double
+  + setBasicSalary(basicSalary : double) : void
+  + getBonus() : double
+  + setBonus(bonus : double) : void
+  + calculateSalary() : double
+  + getEmployeeType() : EmployeeType
+  + getSalaryDetails() : String
+}
+
+class "PartTimeEmployee" as PartTimeEmployee {
+  {static} - serialVersionUID : long = 1L
+  - hourlyRate : double
+  - hoursWorked : double
+  --
+  + PartTimeEmployee(id : int, fullName : String, age : int, department : Department, position : String, hourlyRate : double, hoursWorked : double)
+  + getHourlyRate() : double
+  + setHourlyRate(hourlyRate : double) : void
+  + getHoursWorked() : double
+  + setHoursWorked(hoursWorked : double) : void
+  + calculateSalary() : double
+  + getEmployeeType() : EmployeeType
+  + getSalaryDetails() : String
+}
+
+LoginFrame --|> JFrame
+MainFrame --|> JFrame
+Main ..> LoginFrame : «create»
+Main ..> AuthService : «create»
+LoginFrame ..> MainFrame : «create» on login
+MainFrame ..> LoginFrame : «create» on logout
+LoginFrame --> "1" AuthService : authService
+MainFrame --> "1" AuthService : authService
+MainFrame "1" *-- "1..*" BasePanel : panels
+ViewEmployeesPanel --|> BasePanel
+SearchUpdatePanel --|> BasePanel
+AddEmployeePanel --|> BasePanel
+DashboardPanel --|> BasePanel
+DepartmentPanel --|> BasePanel
+BasePanel --> "1" EmployeeManager : employeeManager
+BasePanel --> "1" DepartmentManager : departmentManager
+BasePanel --|> JPanel
+ViewEmployeesPanel *-- "1" EmployeeTableModel : tableModel
+SearchUpdatePanel *-- "1" EmployeeTableModel : tableModel
+SearchUpdatePanel *-- "1" EmployeeFormPanel : form
+AddEmployeePanel *-- "1" EmployeeFormPanel : form
+EmployeeTableModel --|> AbstractTableModel
+EmployeeFormPanel --|> JPanel
+EmployeeFormPanel --> "1" DepartmentManager : departmentManager
+EmployeeTableModel --> "0..*" Employee : employees
+EmployeeManager +-- EmployeeManager_EmployeeData
+EmployeeManager "employeeManager 0..1" -- "departmentManager 1" DepartmentManager
+EmployeeManager ..> ValidationException : «throw»
+DepartmentManager ..> ValidationException : «throw»
+ValidationException --|> Exception
+EmployeeManager --> "1" FileHandler : fileHandler
+DepartmentManager --> "1" FileHandler : fileHandler
+EmployeeManager "1" o-- "0..*" Employee : employees
+DepartmentManager "1" o-- "0..*" Department : departments
+FileHandler ..> Employee : «read/write»
+FileHandler ..> Department : «read/write»
+Employee ..|> Serializable
+Department ..|> Serializable
+Employee "0..*" --> "1" Department : department
+Employee ..> EmployeeType : «use»
+FullTimeEmployee --|> Employee
+PartTimeEmployee --|> Employee
+
+@enduml

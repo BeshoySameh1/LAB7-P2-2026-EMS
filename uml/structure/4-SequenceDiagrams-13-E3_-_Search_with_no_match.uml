@@ -1,0 +1,26 @@
+@startuml E3
+title E3 - Search with no match
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "SearchUpdatePanel" as sp
+participant "EmployeeManager" as em
+participant "EmployeeTableModel" as tm
+
+activate admin
+admin -> sp : search by Department "legal"
+activate sp
+sp -> sp : handleSearch()
+sp -> em : filterByDepartment("legal")
+activate em
+em --> sp : empty list
+deactivate em
+sp -> tm : setEmployees(empty list)
+activate tm
+tm --> sp
+deactivate tm
+sp --> admin : "No matching employee found."
+deactivate sp
+deactivate admin
+
+@enduml

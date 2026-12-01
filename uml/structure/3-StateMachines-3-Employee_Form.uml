@@ -1,0 +1,20 @@
+@startuml EmployeeForm
+title State Machine - Employee Form
+hide empty description
+
+state "FULL-TIME FIELDS" as S1
+state "PART-TIME FIELDS" as S2
+
+[*] --> S1
+S1 --> S2 : type = Part-Time
+S2 --> S1 : type = Full-Time
+S1 --> S1 : loadEmployee(full-time)
+S2 --> S2 : loadEmployee(part-time)
+S2 --> S1 : clearForm()
+
+note as N1
+  FULL-TIME FIELDS = labels "Basic Salary (EGP)" and "Bonus (EGP)";  PART-TIME FIELDS = labels "Hourly Rate (EGP)" and "Hours Worked"
+  a type change runs onTypeChanged(): clears firstSalaryField and secondSalaryField, then updateSalaryLabels()
+end note
+
+@enduml

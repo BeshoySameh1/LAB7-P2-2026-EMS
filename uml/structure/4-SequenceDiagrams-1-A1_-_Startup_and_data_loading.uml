@@ -1,0 +1,50 @@
+@startuml A1
+title A1 - Startup and data loading
+skinparam sequenceMessageAlign center
+
+participant "Main" as main
+participant "DepartmentManager" as dm
+participant "EmployeeManager" as em
+participant "FileHandler" as fh
+participant "LoginFrame" as lf
+
+activate main
+main -> dm : new DepartmentManager()
+activate dm
+dm -> fh : loadDepartments()
+activate fh
+fh -> fh : readObjects("departments.dat", Department.class)
+fh --> dm : List<Department>
+deactivate fh
+dm --> main
+deactivate dm
+main -> em : new EmployeeManager(departmentManager)
+activate em
+em -> fh : loadEmployees()
+activate fh
+fh -> fh : readObjects("employees.dat", Employee.class)
+fh --> em : List<Employee> (FullTime / PartTime objects)
+deactivate fh
+em -> dm : findDepartmentById(id)  (for each employee)
+activate dm
+dm --> em : department
+deactivate dm
+em -> dm : registerEmployeeManager(this)
+activate dm
+dm --> em
+deactivate dm
+em --> main
+deactivate em
+main -> dm : getDepartments()
+activate dm
+dm --> main : not empty
+deactivate dm
+main -> lf : new LoginFrame(new AuthService(), employeeManager, departmentManager)
+activate lf
+deactivate lf
+main -> lf : setVisible(true)
+activate lf
+deactivate lf
+deactivate main
+
+@enduml

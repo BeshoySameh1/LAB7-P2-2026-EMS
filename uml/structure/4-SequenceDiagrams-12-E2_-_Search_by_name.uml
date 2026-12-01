@@ -1,0 +1,28 @@
+@startuml E2
+title E2 - Search by name
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "SearchUpdatePanel" as sp
+participant "EmployeeManager" as em
+participant "EmployeeTableModel" as tm
+
+activate admin
+admin -> sp : search by Name "hass"
+activate sp
+sp -> sp : handleSearch()
+sp -> sp : searchByName("hass")
+sp -> em : getEmployees()
+activate em
+em --> sp : ArrayList<Employee>
+deactivate em
+sp -> sp : keep names containing "hass" (ignoring case)
+sp -> tm : setEmployees(results)
+activate tm
+tm --> sp
+deactivate tm
+sp --> admin : "Omar Hassan" shown
+deactivate sp
+deactivate admin
+
+@enduml

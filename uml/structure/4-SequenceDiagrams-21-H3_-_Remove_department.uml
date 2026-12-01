@@ -1,0 +1,39 @@
+@startuml H3
+title H3 - Remove department
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "DepartmentPanel" as dpn
+participant "JOptionPane" as jop
+participant "DepartmentManager" as dm
+participant "EmployeeManager" as em
+participant "FileHandler" as fh
+
+activate admin
+admin -> dpn : select "Research", click Remove Selected Department
+activate dpn
+dpn -> dpn : handleRemove()
+dpn -> jop : showConfirmDialog("... remove the Research department?")
+activate jop
+jop --> dpn : YES_OPTION
+deactivate jop
+dpn -> dm : removeDepartment("6")
+activate dm
+dm -> dm : findDepartmentById(6)
+dm -> em : hasEmployeesInDepartment(6)
+activate em
+em --> dm : false
+deactivate em
+dm -> fh : saveDepartments(updated)
+activate fh
+fh --> dm
+deactivate fh
+dm -> dm : departments.remove(department)
+dm --> dpn
+deactivate dm
+dpn -> dpn : onDataChanged.run()
+dpn --> admin : "Department removed successfully."
+deactivate dpn
+deactivate admin
+
+@enduml

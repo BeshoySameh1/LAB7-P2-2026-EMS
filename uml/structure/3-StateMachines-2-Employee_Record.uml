@@ -1,0 +1,35 @@
+@startuml EmployeeRecord
+title State Machine - Employee Record
+hide empty description
+
+state "Fill Add Employee form" as S1
+state C2 <<choice>>
+note right of C2 : valid input?
+state "STORED" as S3
+state C4 <<choice>>
+note right of C4 : deletion confirmed?
+state "DELETED" as S5
+state "Edit in Search & Update form" as S6
+state C7 <<choice>>
+note right of C7 : valid input?
+
+[*] --> S1
+S1 --> C2 : Add Employee
+C2 --> S3 : [valid input?] yes
+C2 --> S1 : [valid input?] no / show error
+S3 --> C4 : Delete
+C4 --> S5 : [deletion confirmed?] yes
+C4 --> S3 : [deletion confirmed?] no
+S5 --> [*]
+S3 --> S6 : select row
+S6 --> C7 : Update Employee
+C7 --> S3 : [valid input?] yes
+C7 --> S6 : [valid input?] no / show error
+
+note as N1
+  STORED = object in EmployeeManager.employees and saved in data/employees.dat (survives closing and restarting the application)
+  valid input = checked by EmployeeManager: required text, unique positive ID, age 18-70, name with letters only, existing department, supported type, salary fields within limits
+  a failed save (ValidationException "Could not save employees") leaves the record in its previous state
+end note
+
+@enduml

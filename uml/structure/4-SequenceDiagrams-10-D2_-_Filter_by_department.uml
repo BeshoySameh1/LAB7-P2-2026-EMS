@@ -1,0 +1,27 @@
+@startuml D2
+title D2 - Filter by department
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "ViewEmployeesPanel" as vp
+participant "EmployeeManager" as em
+participant "EmployeeTableModel" as tm
+
+activate admin
+admin -> vp : select department "IT"
+activate vp
+vp -> vp : applyDepartmentFilter()
+vp -> em : filterByDepartment("IT")
+activate em
+em -> em : compare names with equalsIgnoreCase
+em --> vp : ArrayList<Employee>
+deactivate em
+vp -> tm : setEmployees(filtered)
+activate tm
+tm --> vp
+deactivate tm
+vp --> admin : IT employees shown
+deactivate vp
+deactivate admin
+
+@enduml

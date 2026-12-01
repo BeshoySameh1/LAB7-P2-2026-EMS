@@ -1,0 +1,17 @@
+@startuml F2
+title F2 - Update without selection
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "SearchUpdatePanel" as sp
+
+activate admin
+admin -> sp : click Update Employee
+activate sp
+sp -> sp : handleUpdate()
+sp -> sp : selectedEmployee == null
+sp --> admin : "Please select an employee first."
+deactivate sp
+deactivate admin
+
+@enduml

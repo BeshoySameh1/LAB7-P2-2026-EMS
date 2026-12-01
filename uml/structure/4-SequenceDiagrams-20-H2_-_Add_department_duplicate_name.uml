@@ -1,0 +1,22 @@
+@startuml H2
+title H2 - Add department duplicate name
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "DepartmentPanel" as dpn
+participant "DepartmentManager" as dm
+
+activate admin
+admin -> dpn : ID "7", name "it", click Add Department
+activate dpn
+dpn -> dpn : handleAdd()
+dpn -> dm : addDepartment("7", "it")
+activate dm
+dm -> dm : "IT".equalsIgnoreCase("it") -> true
+dm --> dpn : throw ValidationException
+deactivate dm
+dpn --> admin : "A department named 'it' already exists."
+deactivate dpn
+deactivate admin
+
+@enduml

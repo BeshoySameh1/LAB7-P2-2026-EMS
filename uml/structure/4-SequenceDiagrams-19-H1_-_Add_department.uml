@@ -1,0 +1,30 @@
+@startuml H1
+title H1 - Add department
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "DepartmentPanel" as dpn
+participant "DepartmentManager" as dm
+participant "FileHandler" as fh
+
+activate admin
+admin -> dpn : ID "6", name "Research", click Add Department
+activate dpn
+dpn -> dpn : handleAdd()
+dpn -> dm : addDepartment("6", "Research")
+activate dm
+dm -> dm : parsePositiveInt("6"), requireText("Research")
+dm -> dm : departmentExists(6) -> false, no equal name (ignoring case)
+dm -> fh : saveDepartments(updated)
+activate fh
+fh --> dm
+deactivate fh
+dm -> dm : departments.add(new Department(6, "Research"))
+dm --> dpn
+deactivate dm
+dpn -> dpn : onDataChanged.run()  (all department combo boxes reload)
+dpn --> admin : "Department added successfully."
+deactivate dpn
+deactivate admin
+
+@enduml
