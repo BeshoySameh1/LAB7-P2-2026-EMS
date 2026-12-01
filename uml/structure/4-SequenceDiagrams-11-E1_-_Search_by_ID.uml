@@ -1,0 +1,27 @@
+@startuml E1
+title E1 - Search by ID
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "SearchUpdatePanel" as sp
+participant "EmployeeManager" as em
+participant "EmployeeTableModel" as tm
+
+activate admin
+admin -> sp : search by ID "2"
+activate sp
+sp -> sp : handleSearch()
+sp -> em : searchById("2")
+activate em
+em -> em : parsePositiveInt("2", "Employee ID")
+em --> sp : employee
+deactivate em
+sp -> tm : setEmployees([employee])
+activate tm
+tm --> sp
+deactivate tm
+sp --> admin : matching employee shown
+deactivate sp
+deactivate admin
+
+@enduml

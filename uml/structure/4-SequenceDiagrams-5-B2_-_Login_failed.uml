@@ -1,0 +1,22 @@
+@startuml B2
+title B2 - Login failed
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "LoginFrame" as lf
+participant "AuthService" as auth
+
+activate admin
+admin -> lf : click Login (wrong password)
+activate lf
+lf -> lf : handleLogin()
+lf -> auth : authenticate("admin", password)
+activate auth
+auth --> lf : false
+deactivate auth
+lf -> lf : passwordField.setText("")
+lf --> admin : "Invalid username or password."
+deactivate lf
+deactivate admin
+
+@enduml

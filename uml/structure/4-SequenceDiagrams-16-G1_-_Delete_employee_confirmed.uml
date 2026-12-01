@@ -1,0 +1,39 @@
+@startuml G1
+title G1 - Delete employee confirmed
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "ViewEmployeesPanel" as vp
+participant "EmployeeTableModel" as tm
+participant "JOptionPane" as jop
+participant "EmployeeManager" as em
+participant "FileHandler" as fh
+
+activate admin
+admin -> vp : select row, click Delete Selected Employee
+activate vp
+vp -> vp : handleDelete()
+vp -> tm : getEmployeeAt(modelRow)
+activate tm
+tm --> vp : employee
+deactivate tm
+vp -> jop : showConfirmDialog("Are you sure you want to delete Ahmed Ali (ID 1)?")
+activate jop
+jop --> vp : YES_OPTION
+deactivate jop
+vp -> em : deleteEmployee(employee)
+activate em
+em -> em : validateSelectedEmployee(employee, "delete")
+em -> fh : saveEmployees(updated)
+activate fh
+fh --> em
+deactivate fh
+em -> em : employees.remove(index)
+em --> vp
+deactivate em
+vp -> vp : onDataChanged.run()
+vp --> admin : "Employee deleted successfully."
+deactivate vp
+deactivate admin
+
+@enduml

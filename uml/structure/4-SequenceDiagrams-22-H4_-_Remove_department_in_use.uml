@@ -1,0 +1,31 @@
+@startuml H4
+title H4 - Remove department in use
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "DepartmentPanel" as dpn
+participant "JOptionPane" as jop
+participant "DepartmentManager" as dm
+participant "EmployeeManager" as em
+
+activate admin
+admin -> dpn : select "IT", click Remove Selected Department
+activate dpn
+dpn -> dpn : handleRemove()
+dpn -> jop : showConfirmDialog("... remove the IT department?")
+activate jop
+jop --> dpn : YES_OPTION
+deactivate jop
+dpn -> dm : removeDepartment("1")
+activate dm
+dm -> em : hasEmployeesInDepartment(1)
+activate em
+em --> dm : true
+deactivate em
+dm --> dpn : throw ValidationException
+deactivate dm
+dpn --> admin : "Cannot remove department 'IT' because employees are assigned to it."
+deactivate dpn
+deactivate admin
+
+@enduml

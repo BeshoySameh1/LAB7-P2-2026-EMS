@@ -1,0 +1,27 @@
+@startuml A3
+title A3 - Data files corrupted
+skinparam sequenceMessageAlign center
+
+participant "Main" as main
+participant "DepartmentManager" as dm
+participant "FileHandler" as fh
+participant "JOptionPane" as jop
+
+activate main
+main -> dm : new DepartmentManager()
+activate dm
+dm -> fh : loadDepartments()
+activate fh
+fh -> fh : stored data is not a list
+fh --> dm : throw IOException
+deactivate fh
+dm --> main : throw IllegalStateException("Could not load departments: ...")
+deactivate dm
+main -> jop : showMessageDialog("Data Error")
+activate jop
+jop --> main
+deactivate jop
+main -> main : return (no window is opened)
+deactivate main
+
+@enduml

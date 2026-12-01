@@ -1,0 +1,17 @@
+@startuml G3
+title G3 - Delete without selection
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "ViewEmployeesPanel" as vp
+
+activate admin
+admin -> vp : click Delete Selected Employee
+activate vp
+vp -> vp : handleDelete()
+vp -> vp : employeeTable.getSelectedRow() == -1
+vp --> admin : "Please select an employee to delete."
+deactivate vp
+deactivate admin
+
+@enduml

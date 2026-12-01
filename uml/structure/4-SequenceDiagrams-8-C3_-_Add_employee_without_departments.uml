@@ -1,0 +1,21 @@
+@startuml C3
+title C3 - Add employee without departments
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "AddEmployeePanel" as ap
+participant "EmployeeFormPanel" as form
+
+activate admin
+admin -> ap : click Add Employee
+activate ap
+ap -> ap : handleAdd()
+ap -> form : hasDepartments()
+activate form
+form --> ap : false
+deactivate form
+ap --> admin : "Please add a department first from the Departments page."
+deactivate ap
+deactivate admin
+
+@enduml

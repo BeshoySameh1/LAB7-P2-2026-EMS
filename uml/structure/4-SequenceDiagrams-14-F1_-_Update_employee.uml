@@ -1,0 +1,54 @@
+@startuml F1
+title F1 - Update employee
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "SearchUpdatePanel" as sp
+participant "EmployeeTableModel" as tm
+participant "EmployeeFormPanel" as form
+participant "EmployeeManager" as em
+participant "FileHandler" as fh
+
+activate admin
+admin -> sp : select row
+activate sp
+sp -> sp : handleRowSelected()
+sp -> tm : getEmployeeAt(modelRow)
+activate tm
+tm --> sp : employee
+deactivate tm
+sp -> sp : selectedEmployee = employee
+sp -> form : refreshDepartments()
+activate form
+deactivate form
+sp -> form : loadEmployee(employee)
+activate form
+form --> sp
+deactivate form
+deactivate sp
+admin -> form : change bonus to 3000
+activate form
+deactivate form
+admin -> sp : click Update Employee
+activate sp
+sp -> sp : handleUpdate()
+sp -> form : getIdText() ... getHoursWorkedText()
+activate form
+form --> sp : field texts
+deactivate form
+sp -> em : updateEmployee(selectedEmployee, "1", ..., "3000", "", "")
+activate em
+em -> em : validateSelectedEmployee(...), validateEmployeeData(...)
+em -> fh : saveEmployees(updated)
+activate fh
+fh --> em
+deactivate fh
+em -> em : same type: setBasicSalary(...), setBonus(3000.0) ...
+em --> sp
+deactivate em
+sp -> sp : onDataChanged.run()
+sp --> admin : "Employee updated successfully."
+deactivate sp
+deactivate admin
+
+@enduml

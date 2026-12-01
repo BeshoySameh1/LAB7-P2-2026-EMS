@@ -1,0 +1,53 @@
+@startuml C1
+title C1 - Add employee accepted
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "AddEmployeePanel" as ap
+participant "EmployeeFormPanel" as form
+participant "EmployeeManager" as em
+participant "DepartmentManager" as dm
+participant "FileHandler" as fh
+
+activate admin
+admin -> form : select type "Full-Time"
+activate form
+form -> form : onTypeChanged()
+deactivate form
+admin -> ap : click Add Employee
+activate ap
+ap -> ap : handleAdd()
+ap -> form : hasDepartments()
+activate form
+form --> ap : true
+deactivate form
+ap -> form : getIdText() ... getHoursWorkedText()
+activate form
+form --> ap : "4", "Ahmed Ali", "30", "1", ..., "FULL_TIME", "15000", "2000"
+deactivate form
+ap -> em : addEmployee("4", "Ahmed Ali", "30", "1", ...)
+activate em
+em -> em : validateEmployeeData(...)
+em -> dm : findDepartmentById(1)
+activate dm
+dm --> em : department
+deactivate dm
+em -> em : createEmployee(data) -> new FullTimeEmployee(...)
+em -> fh : saveEmployees(updated)
+activate fh
+fh -> fh : writeObjects("employees.dat", employees)
+fh --> em
+deactivate fh
+em -> em : employees.add(employee)
+em --> ap
+deactivate em
+ap -> form : clearForm()
+activate form
+form --> ap
+deactivate form
+ap -> ap : onDataChanged.run()  (MainFrame.refreshAll())
+ap --> admin : "Employee added successfully!"
+deactivate ap
+deactivate admin
+
+@enduml

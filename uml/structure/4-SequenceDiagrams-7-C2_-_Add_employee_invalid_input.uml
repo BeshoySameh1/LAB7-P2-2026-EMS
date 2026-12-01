@@ -1,0 +1,27 @@
+@startuml C2
+title C2 - Add employee invalid input
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "AddEmployeePanel" as ap
+participant "EmployeeFormPanel" as form
+participant "EmployeeManager" as em
+
+activate admin
+admin -> ap : click Add Employee (age = "abc")
+activate ap
+ap -> ap : handleAdd()
+ap -> form : getIdText() ... getHoursWorkedText()
+activate form
+form --> ap : field texts
+deactivate form
+ap -> em : addEmployee(..., "abc", ...)
+activate em
+em -> em : parseAge("abc")
+em --> ap : throw ValidationException
+deactivate em
+ap --> admin : "Age must be a positive integer."
+deactivate ap
+deactivate admin
+
+@enduml

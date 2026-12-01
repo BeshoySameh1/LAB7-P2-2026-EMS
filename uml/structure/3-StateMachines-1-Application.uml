@@ -1,0 +1,38 @@
+@startuml Application
+title State Machine - Application
+hide empty description
+
+state "LOADING DATA" as S1
+state C2 <<choice>>
+note right of C2 : files readable?
+state "LOGIN SCREEN" as S3
+state C4 <<choice>>
+note right of C4 : credentials valid?
+state "DASHBOARD" as S5
+state "ADD EMPLOYEE" as S6
+state "VIEW EMPLOYEES" as S7
+state "SEARCH & UPDATE" as S8
+state "DEPARTMENTS" as S9
+
+[*] --> S1
+S1 --> C2
+C2 --> S3 : [files readable?] yes
+C2 --> [*] : [files readable?] no / Data Error
+S3 --> C4 : Login
+C4 --> S5 : [credentials valid?] yes
+C4 --> S3 : [credentials valid?] no / show error
+S3 --> [*] : Exit
+S5 --> S3 : Logout [Yes]
+S5 --> [*] : close window
+S5 --> S6 : navigation bar
+S5 --> S7
+S5 --> S8
+S5 --> S9
+
+note as N1
+  LOADING DATA = new DepartmentManager() + new EmployeeManager(departmentManager); missing .dat files start empty, then Main adds the 5 default departments
+  files readable? = no IllegalStateException while loading; otherwise Main shows the "Data Error" message and the application stops
+  from any panel the user can open another panel from the navigation bar; every add / update / delete is saved immediately
+end note
+
+@enduml

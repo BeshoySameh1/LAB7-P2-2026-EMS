@@ -1,0 +1,45 @@
+@startuml B1
+title B1 - Login successful
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "LoginFrame" as lf
+participant "AuthService" as auth
+participant "MainFrame" as mf
+participant "DashboardPanel" as dp
+participant "EmployeeManager" as em
+
+activate admin
+admin -> lf : click Login (admin / admin123)
+activate lf
+lf -> lf : handleLogin()
+lf -> auth : authenticate("admin", password)
+activate auth
+auth --> lf : true
+deactivate auth
+lf -> mf : new MainFrame("admin", authService, employeeManager, departmentManager)
+activate mf
+mf -> dp : new DashboardPanel("admin", ...)
+activate dp
+dp --> mf
+deactivate dp
+mf -> mf : showPanel("Dashboard")
+mf -> dp : refresh()
+activate dp
+dp -> em : getEmployees()
+activate em
+em --> dp : ArrayList<Employee>
+deactivate em
+dp --> mf
+deactivate dp
+mf --> lf
+deactivate mf
+lf -> mf : setVisible(true)
+activate mf
+deactivate mf
+lf -> lf : dispose()
+deactivate lf
+deactivate admin
+mf --> admin : "Welcome, admin!"
+
+@enduml

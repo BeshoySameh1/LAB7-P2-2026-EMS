@@ -1,0 +1,50 @@
+@startuml UseCaseDiagram
+title Use Case Diagram
+left to right direction
+
+actor "Administrator / HR" as A1
+actor "File System" as A2
+rectangle "EMS - Employee Management System" {
+  usecase "Log in" as UC1
+  usecase "Log out" as UC2
+  usecase "View dashboard" as UC3
+  usecase "View all employees" as UC4
+  usecase "Filter employees by department" as UC5
+  usecase "Search employee by ID / name / department" as UC6
+  usecase "Add employee" as UC7
+  usecase "Update employee" as UC8
+  usecase "Delete employee" as UC9
+  usecase "Manage departments" as UC10
+  usecase "Validate credentials" as UC11
+  usecase "Show error message" as UC12
+  usecase "Calculate salary by employee type" as UC13
+  usecase "Validate input" as UC14
+  usecase "Save data to file" as UC15
+  usecase "Confirm deletion" as UC16
+  usecase "Load data at startup" as UC17
+}
+
+A1 -- UC1
+A1 -- UC2
+A1 -- UC3
+A1 -- UC4
+A1 -- UC5
+A1 -- UC6
+A1 -- UC7
+A1 -- UC8
+A1 -- UC9
+A1 -- UC10
+A2 -- UC15
+A2 -- UC17
+UC1 ..> UC11 : <<include>>
+UC4 ..> UC13 : <<include>>
+UC7 ..> UC14 : <<include>>
+UC8 ..> UC14 : <<include>>
+UC7 ..> UC15 : <<include>>
+UC8 ..> UC15 : <<include>>
+UC9 ..> UC15 : <<include>>
+UC10 ..> UC15 : <<include>>
+UC9 ..> UC16 : <<include>>
+UC12 ..> UC11 : <<extend>>
+
+@enduml

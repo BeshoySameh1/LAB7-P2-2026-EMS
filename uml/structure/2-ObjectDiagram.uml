@@ -1,0 +1,94 @@
+@startuml ObjectDiagram
+title Employee Management System - Object Diagram
+
+object "employeeManager : EmployeeManager" as employeeManager {
+  departmentManager = departmentManager
+  fileHandler = fileHandler
+  employees = [e1, e2, e3]
+}
+
+object "fileHandler : FileHandler" as fileHandler {
+  dataDirectory = "data"
+}
+
+object "departmentManager : DepartmentManager" as departmentManager {
+  departments = [it, hr, finance, marketing, sales]
+  fileHandler = fileHandler
+  employeeManager = employeeManager
+}
+
+object "e1 : FullTimeEmployee" as e1 {
+  id = 1
+  fullName = "Ahmed Ali"
+  age = 30
+  position = "Software Engineer"
+  basicSalary = 15000.0
+  bonus = 2000.0
+}
+
+object "e2 : PartTimeEmployee" as e2 {
+  id = 2
+  fullName = "Sara Mohamed"
+  age = 24
+  position = "Content Writer"
+  hourlyRate = 100.0
+  hoursWorked = 80.0
+}
+
+object "e3 : FullTimeEmployee" as e3 {
+  id = 3
+  fullName = "Omar Hassan"
+  age = 41
+  position = "HR Specialist"
+  basicSalary = 12000.0
+  bonus = 1500.0
+}
+
+object "it : Department" as it {
+  id = 1
+  name = "IT"
+}
+
+object "marketing : Department" as marketing {
+  id = 4
+  name = "Marketing"
+}
+
+object "hr : Department" as hr {
+  id = 2
+  name = "Human Resources"
+}
+
+object "finance : Department" as finance {
+  id = 3
+  name = "Finance"
+}
+
+object "sales : Department" as sales {
+  id = 5
+  name = "Sales"
+}
+
+employeeManager -- departmentManager : employeeManager / departmentManager
+employeeManager -- fileHandler : fileHandler
+departmentManager -- fileHandler : fileHandler
+employeeManager -- e1 : employees
+employeeManager -- e2
+employeeManager -- e3
+e1 -- it : department
+e2 -- marketing : department
+e3 -- hr : department
+departmentManager -- sales : departments
+departmentManager -- finance
+departmentManager -- hr
+departmentManager -- marketing
+departmentManager -- it
+
+note as N1
+  e1.calculateSalary() = 15000 + 2000 = 17000.0
+  e2.calculateSalary() = 100 × 80 = 8000.0
+  e3.calculateSalary() = 12000 + 1500 = 13500.0
+  all objects are stored with Java serialization in data/employees.dat and data/departments.dat
+end note
+
+@enduml

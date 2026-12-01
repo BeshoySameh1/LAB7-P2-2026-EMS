@@ -1,0 +1,29 @@
+@startuml I
+title I - Logout
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "MainFrame" as mf
+participant "JOptionPane" as jop
+participant "LoginFrame" as lf
+
+activate admin
+admin -> mf : click Logout
+activate mf
+mf -> mf : logout()
+mf -> jop : showConfirmDialog("Are you sure you want to log out?")
+activate jop
+jop --> mf : YES_OPTION
+deactivate jop
+mf -> mf : dispose()
+mf -> lf : new LoginFrame(authService, employeeManager, departmentManager)
+activate lf
+deactivate lf
+mf -> lf : setVisible(true)
+activate lf
+lf --> admin : login screen shown
+deactivate lf
+deactivate mf
+deactivate admin
+
+@enduml

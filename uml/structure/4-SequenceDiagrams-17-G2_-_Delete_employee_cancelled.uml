@@ -1,0 +1,26 @@
+@startuml G2
+title G2 - Delete employee cancelled
+skinparam sequenceMessageAlign center
+
+actor "Administrator" as admin
+participant "ViewEmployeesPanel" as vp
+participant "EmployeeTableModel" as tm
+participant "JOptionPane" as jop
+
+activate admin
+admin -> vp : select row, click Delete Selected Employee
+activate vp
+vp -> vp : handleDelete()
+vp -> tm : getEmployeeAt(modelRow)
+activate tm
+tm --> vp : employee
+deactivate tm
+vp -> jop : showConfirmDialog("Are you sure you want to delete Ahmed Ali (ID 1)?")
+activate jop
+jop --> vp : NO_OPTION
+deactivate jop
+vp -> vp : return (employee kept, nothing saved)
+deactivate vp
+deactivate admin
+
+@enduml

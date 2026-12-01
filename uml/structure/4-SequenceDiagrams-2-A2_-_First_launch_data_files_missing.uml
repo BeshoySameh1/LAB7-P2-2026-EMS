@@ -1,0 +1,41 @@
+@startuml A2
+title A2 - First launch, data files missing
+skinparam sequenceMessageAlign center
+
+participant "Main" as main
+participant "DepartmentManager" as dm
+participant "EmployeeManager" as em
+participant "FileHandler" as fh
+
+activate main
+main -> dm : new DepartmentManager()
+activate dm
+dm -> fh : loadDepartments()
+activate fh
+fh -> fh : departments.dat does not exist
+fh --> dm : empty list
+deactivate fh
+dm --> main
+deactivate dm
+main -> em : new EmployeeManager(departmentManager)
+activate em
+em -> fh : loadEmployees()
+activate fh
+fh --> em : empty list
+deactivate fh
+em --> main
+deactivate em
+main -> main : addDefaultDepartments(departmentManager)
+main -> dm : addDepartment("1", "IT")
+activate dm
+dm -> fh : saveDepartments(updated)
+activate fh
+fh -> fh : create data/ folder, write departments.dat
+fh --> dm
+deactivate fh
+dm --> main
+deactivate dm
+main -> main : same for Human Resources, Finance, Marketing, Sales
+deactivate main
+
+@enduml

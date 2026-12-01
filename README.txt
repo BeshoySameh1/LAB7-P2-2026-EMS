@@ -59,4 +59,5 @@ departments (IT, Human Resources, Finance, Marketing, Sales).
 Other Files
 -----------
 - UML class diagram: uml/pdf/1-ClassDiagram.pdf (all diagrams are in uml/pdf)
+- PlantUML source of each diagram: uml/structure (.uml files)
 - Screenshots: docs/screenshots
